@@ -1,3 +1,27 @@
+//------------------------------------Project type -------------------------------------------------
+//--------------------------------------------------------------------------------------------------
+//--------------------------------------------------------------------------------------------------
+//--------------------------------------------------------------------------------------------------
+//--------------------------------------------------------------------------------------------------
+//--------------------------------------------------------------------------------------------------
+//--------------------------------------------------------------------------------------------------
+enum ProjectStatus {
+  Active,
+  Finished,
+}
+
+class Project {
+  constructor(
+    public id: string,
+    public title: string,
+    public description: string,
+    public people: number,
+    public status: ProjectStatus,
+  ) {}
+}
+
+type Listner = (items: Project[]) => void;
+
 //------------------------------------Project State Management  (Singleton) ------------------------
 //--------------------------------------------------------------------------------------------------
 //--------------------------------------------------------------------------------------------------
@@ -6,8 +30,8 @@
 //--------------------------------------------------------------------------------------------------
 //--------------------------------------------------------------------------------------------------
 class ProjectState {
-  private listners: any[] = [];
-  private projects: any[] = [];
+  private listners: Listner[] = [];
+  private projects: Project[] = [];
   private static instance: ProjectState;
 
   private constructor() {}
@@ -20,17 +44,12 @@ class ProjectState {
     return this.instance;
   }
 
-  addListner(listnerFun: Function) {
+  addListner(listnerFun: Listner) {
     this.listners.push(listnerFun);
   }
 
-  addProject(title: string, descriptor: string, numOfPeople: number) {
-    const newProject = {
-      id: Math.random().toString(),
-      title: title,
-      descriptor: descriptor,
-      people: numOfPeople,
-    };
+  addProject(title: string, description: string, numOfPeople: number) {
+    const newProject = new Project(Math.random().toString(), title, description, numOfPeople, ProjectStatus.Active);
 
     this.projects.push(newProject);
 
@@ -114,7 +133,7 @@ class ProjectList {
   templateElement: HTMLTemplateElement;
   hostElement: HTMLDivElement;
   element: HTMLElement;
-  assignedProjects: any[];
+  assignedProjects: Project[];
 
   constructor(private type: 'active' | 'finished') {
     this.templateElement = document.getElementById('project-list')! as HTMLTemplateElement;
@@ -125,7 +144,7 @@ class ProjectList {
     this.element = importedNode.firstElementChild as HTMLElement;
     this.element.id = `${this.type}-projects`;
 
-    projectState.addListner((projects: any[]) => {
+    projectState.addListner((projects: Project[]) => {
       this.assignedProjects = projects;
       this.renderProjects();
     });
