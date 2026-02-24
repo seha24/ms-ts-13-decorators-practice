@@ -90,6 +90,19 @@ class ProjectState extends State<Project> {
 
     this.projects.push(newProject);
 
+    this.updateListners();
+  }
+
+  moveProject(projectId: string, newStatus: ProjectStatus) {
+    const project = this.projects.find((prj) => prj.id === projectId);
+
+    if (project && project.status !== newStatus) {
+      project.status = newStatus;
+      this.updateListners();
+    }
+  }
+
+  private updateListners() {
     for (const listnerFn of this.listners) {
       listnerFn(this.projects.slice()); // it is a copy of the array projects
     }
@@ -279,9 +292,12 @@ class ProjectList extends Component<HTMLDivElement, HTMLElement> implements Drag
     }
   }
 
+  @Autobind
   dropHandler(event: DragEvent) {
-    console.log(event);
-    console.log(event.dataTransfer!.getData('text/plain'));
+    // console.log(event);
+    // console.log(event.dataTransfer!.getData('text/plain'));
+    const projId = event.dataTransfer!.getData('text/plain');
+    projectState.moveProject(projId, this.type === 'active' ? ProjectStatus.Active : ProjectStatus.Finished);
   }
 
   @Autobind
